@@ -1,0 +1,15 @@
+{
+  "appId": "com.dailyfuel.app",
+  "appName": "Daily Fuel",
+  "webDir": "www",
+  "backgroundColor": "#0b0c10",
+  "android": {
+    "backgroundColor": "#0b0c10"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon",
+      "iconColor": "#E8A93C"
+    }
+  }
+}

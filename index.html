@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Fuel</title>
+<meta name="theme-color" content="#0b0c10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wall" aria-hidden="true"><div id="evo"></div></div>
+<main class="app">
+  <header>
+    <span class="brand">Daily Fuel 2027</span>
+    <span class="right">
+      <span class="date" id="date"></span>
+      <button class="bell" id="bell" hidden aria-label="Daily reminder"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+    </span>
+  </header>
+
+  <div class="clock" aria-hidden="true"><span id="hm">12:00</span><span class="sec" id="sec">00</span><span class="ampm" id="ampm">AM</span></div>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="daycount"><span class="n" id="dayN">1</span><span class="of" id="dayOf">of 365</span></div>
+    <p class="note" id="note" hidden></p>
+    <blockquote id="quote"></blockquote>
+    <p class="goalline" id="goalline" hidden></p>
+  </section>
+
+  <footer>
+    <div class="meta"><span id="left"></span><span class="streak" id="streak"></span></div>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <div class="controls">
+      <button id="prev" aria-label="Previous day"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="mid"><button class="copy" id="copy">Copy quote</button><button class="copy alt" id="share">Share card</button></div>
+      <button id="next" aria-label="Next day"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="tools">
+      <button class="tool" id="openDay">My day</button>
+      <button class="tool" id="openCal">Calendar</button>
+      <button class="tool" id="openYear">Year</button>
+      <button class="tool" id="openBadges">Badges</button>
+      <button class="tool" id="openWord">Word</button>
+      <button class="tool" id="lang" aria-pressed="false">Hinglish</button>
+    </div>
+    <button class="text-btn" id="today" hidden>Back to today</button>
+    
+  </footer>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="scrim" id="scrim"></div>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="panel-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="x" id="close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+
+    <div id="p-day" hidden>
+      <p class="sub" id="dayDate"></p>
+      <label class="lbl" for="taskInput">Tasks for this day</label>
+      <form class="addrow" id="taskForm">
+        <input id="taskInput" type="text" maxlength="90" autocomplete="off" enterkeyhint="done" placeholder="Add a task, e.g. 30 minute workout">
+        <button type="submit" class="addbtn">Add</button>
+      </form>
+      <div class="rep">
+        <span class="replbl">Repeat for</span>
+        <div class="rchips" id="repChips">
+          <button type="button" class="rchip on" data-n="1">1 day</button>
+          <button type="button" class="rchip" data-n="7">7</button>
+          <button type="button" class="rchip" data-n="30">30</button>
+          <button type="button" class="rchip" data-n="90">90</button>
+          <button type="button" class="rchip" data-n="end">Year end</button>
+        </div>
+        <label class="replbl" for="repN">or days</label>
+        <input id="repN" type="number" inputmode="numeric" min="1" max="365" value="1">
+      </div>
+      <p class="hint" id="repHint">Only on this day.</p>
+      <ul class="tasks" id="taskList"></ul>
+      <button class="donebtn" id="doneBtn">Mark day as done</button>
+      <p class="hint" id="doneHint" hidden></p>
+      <label class="lbl" for="noteText">Note or diary</label>
+      <textarea id="noteText" rows="4" maxlength="600" placeholder="How was your day? What did you learn?"></textarea>
+      <div class="stats">
+        <div><b id="stCur">0</b><span>Streak</span></div>
+        <div><b id="stBest">0</b><span>Best streak</span></div>
+        <div><b id="stTotal">0</b><span>Days done</span></div>
+      </div>
+      <p class="hint">Saved on this phone only.</p>
+    </div>
+
+    <div id="p-year" hidden>
+      <p class="sub" id="yearSub"></p>
+      <div class="evorow"><b id="evoName"></b><span id="evoNext"></span></div>
+      <div id="yGrid"></div>
+      <div class="legend">
+        <span><i class="s-done"></i>Done</span><span><i class="s-now"></i>Today</span><span><i class="s-miss"></i>Missed</span><span><i class="s-fut"></i>Upcoming</span>
+      </div>
+      <p class="hint">Tap a dot to open that day. Your streak changes the wallpaper scene.</p>
+    </div>
+
+    <div id="p-card" hidden>
+      <img id="cardImg" class="cardimg" alt="Quote card preview">
+      <button class="donebtn on" id="cardShare" hidden>Share</button>
+      <a class="linkbtn" id="cardDl" download="daily-fuel.png">Download image</a>
+      <p class="hint">You can also press and hold the image to save it. Then set it as your wallpaper or post it as a status.</p>
+    </div>
+
+    <div id="p-badges" hidden>
+      <p class="sub" id="badgeSub"></p>
+      <div class="bgrid" id="bGrid"></div>
+      <p class="hint">Badges are earned by keeping a daily streak. Once earned, a badge stays.</p>
+    </div>
+
+    <div id="p-word" hidden>
+      <p class="sub" id="wordDate"></p>
+      <div class="wordcard">
+        <h3 id="wWord"></h3>
+        <span class="wpos" id="wPos"></span>
+        <p class="wl">English</p>
+        <p class="wm" id="wEn"></p>
+        <p class="wl">हिन्दी</p>
+        <p class="wm" id="wHi" lang="hi"></p>
+      </div>
+      <p class="hint">A new word for every day. Use the arrows on the main screen to see other days.</p>
+    </div>
+
+    <div id="p-cal" hidden>
+      <div class="calhead">
+        <button id="calPrev" aria-label="Previous month"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span id="calTitle"></span>
+        <button id="calNext" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="wk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+      <div class="grid" id="calGrid"></div>
+      <p class="hint">Tap a day to open its quote. A dot marks days you finished.</p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden>
+  <div class="tbg" id="toastBg"></div>
+  <div class="tcard" role="alertdialog" aria-labelledby="toastName">
+    <div class="ticon" id="toastIcon"></div>
+    <p class="tkick">New badge</p>
+    <h3 id="toastName"></h3>
+    <p class="tdesc" id="toastDesc"></p>
+    <button class="donebtn on" id="toastOk">Nice!</button>
+  </div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</div>
+
+<div class="nmsg" id="nmsg" role="status" hidden></div>
+
+<script src="quotes.js"></script>
+<script src="quotes_hi.js"></script>
+<script src="words.js"></script>
+<script src="app.js"></script>
+<script src="native.js"></script>
+</body>
+</html>
