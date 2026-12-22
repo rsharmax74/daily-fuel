@@ -1,11 +1,19 @@
 (function () {
-  var YEAR = 2027, DAYS = 365;
+  var now = new Date();
+  function pickYear() {
+    try {
+      var s = JSON.parse(localStorage.getItem('df_year') || 'null');
+      if (s && s.at === now.getFullYear() && s.y >= 2026 && s.y <= 2100) return s.y;
+    } catch (e) {}
+    return Math.max(2026, now.getFullYear());
+  }
+  var YEAR = pickYear(), DAYS = DFC.days(YEAR), SK = 'df' + String(YEAR).slice(2);
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- Saved data (kept on this phone only) ---------- */
   var data = { lang: 'en', done: {}, tasks: {}, notes: {}, badges: {} };
   try {
-    var raw = localStorage.getItem('df27');
+    var raw = localStorage.getItem(SK);
     if (raw) {
       var p = JSON.parse(raw);
       if (p && typeof p === 'object') {
@@ -22,16 +30,23 @@
       }
     }
   } catch (e) {}
+  /* Language is shared by every year */
+  try {
+    var gl = localStorage.getItem('df_lang');
+    if (!gl) { var o27 = JSON.parse(localStorage.getItem('df27') || '{}'); gl = o27.lang; }
+    if (gl === 'hi' || gl === 'en') data.lang = gl;
+  } catch (e) {}
   function save() {
-    try { localStorage.setItem('df27', JSON.stringify(data)); } catch (e) {}
+    try { localStorage.setItem(SK, JSON.stringify(data)); localStorage.setItem('df_lang', data.lang); } catch (e) {}
   }
 
   /* ---------- Which day is it? ---------- */
-  var now = new Date();
   var todayDay, daysToStart = 0;
   if (now.getFullYear() < YEAR) {
     todayDay = 1;
     daysToStart = Math.ceil((new Date(YEAR, 0, 1) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  } else if (now.getFullYear() > YEAR) {
+    todayDay = DAYS;
   } else {
     todayDay = Math.min(DAYS, Math.round((Date.UTC(YEAR, now.getMonth(), now.getDate()) - Date.UTC(YEAR, 0, 0)) / 86400000));
   }
@@ -46,7 +61,7 @@
     if (t.length) { for (i = 0; i < t.length; i++) if (!t[i].d) return false; return true; }
     return !!data.done[d];
   }
-  function quote(d) { return data.lang === 'hi' ? quoteHi(d) : quoteFor(d); }
+  function quote(d) { return DFC.quote(YEAR, d, data.lang === 'hi'); }
 
   /* ---------- Digital clock ---------- */
   function tick() {
@@ -333,7 +348,7 @@
       ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
 
       ls(8); ctx.fillStyle = '#e8a93c'; ctx.font = '600 40px ' + BODY;
-      ctx.fillText('DAILY FUEL 2027', 90, 150);
+      ctx.fillText('DAILY FUEL ' + YEAR, 90, 150);
 
       ls(0); ctx.font = '700 320px ' + DISPLAY; ctx.fillStyle = '#e8a93c';
       ctx.fillText(String(day), 90, 800);
@@ -359,6 +374,9 @@
         ctx.fillStyle = '#e8a93c';
         ctx.fillText('Streak ' + st.cur + (st.cur === 1 ? ' day' : ' days') + ' · ' + TIERS[e.t].name, 90, H - 110);
       }
+      ls(10); ctx.font = '600 28px ' + BODY; ctx.fillStyle = 'rgba(240,235,225,.62)'; ctx.textAlign = 'center';
+      ctx.fillText('SILENT ECHO', W / 2 + 5, H - 56);
+      ctx.textAlign = 'left';
       ls(0);
       return new Promise(function (res, rej) {
         cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/png');
@@ -398,7 +416,7 @@
       var can = false;
       try { can = !!(navigator.share && navigator.canShare && cardFile && navigator.canShare({ files: [cardFile] })); } catch (e) {}
       if (can) {
-        navigator.share({ files: [cardFile], title: 'Daily Fuel 2027' }).catch(function (err) {
+        navigator.share({ files: [cardFile], title: 'Daily Fuel ' + YEAR }).catch(function (err) {
           if (err && err.name === 'AbortError') return;
           showCard(blob);
         });
@@ -412,7 +430,7 @@
   });
   $('cardShare').addEventListener('click', function () {
     if (!cardFile) return;
-    try { navigator.share({ files: [cardFile], title: 'Daily Fuel 2027' }).catch(function () {}); } catch (e) {}
+    try { navigator.share({ files: [cardFile], title: 'Daily Fuel ' + YEAR }).catch(function () {}); } catch (e) {}
   });
   $('openYear').addEventListener('click', function () { openSheet('year', this); });
 
@@ -463,7 +481,7 @@
     { id: 'b60', n: 60, name: 'Steadfast', desc: '60 days in a row' },
     { id: 'b100', n: 100, name: 'Centurion', desc: '100 days in a row' },
     { id: 'b200', n: 200, name: 'Relentless', desc: '200 days in a row' },
-    { id: 'b365', n: 365, name: 'Legend', desc: 'Every day of 2027' }
+    { id: 'b365', n: DAYS, name: 'Legend', desc: 'Every day of ' + YEAR }
   ];
 
   function badgeSvg(b, earned, pre) {
@@ -539,7 +557,7 @@
 
   /* ---------- Word of the Day ---------- */
   function drawWord() {
-    var w = wordFor(day);
+    var w = DFC.word(YEAR, day);
     $('wordDate').textContent = 'Day ' + day + ' · ' + dateFor(day);
     $('wWord').textContent = w.word;
     $('wPos').textContent = w.pos;
@@ -567,7 +585,7 @@
   /* ---------- Render ---------- */
   function renderMeta() {
     var left = DAYS - day;
-    $('left').textContent = left === 0 ? 'Last day of 2027' : left + (left === 1 ? ' day left' : ' days left');
+    $('left').textContent = left === 0 ? 'Last day of ' + YEAR : left + (left === 1 ? ' day left' : ' days left');
     var s = stats();
     $('streak').textContent = 'Streak ' + s.cur + (s.cur === 1 ? ' day' : ' days');
     $('fill').style.width = (day / DAYS * 100) + '%';
@@ -598,7 +616,7 @@
     var note = $('note');
     if (daysToStart > 0) {
       note.hidden = false;
-      note.textContent = 'Preview. Your 2027 journey starts on 1 Jan (' + daysToStart + (daysToStart === 1 ? ' day' : ' days') + ' to go).';
+      note.textContent = 'Preview. Your ' + YEAR + ' journey starts on 1 Jan (' + daysToStart + (daysToStart === 1 ? ' day' : ' days') + ' to go).';
     } else {
       note.hidden = true;
     }
@@ -719,7 +737,7 @@
       var n = 0; t.forEach(function (x) { if (x.d) n++; });
       hint.hidden = false;
       hint.textContent = !ok
-        ? (daysToStart > 0 ? 'You can tick tasks once 2027 starts on 1 Jan.' : 'You can tick tasks once this day arrives.')
+        ? (daysToStart > 0 ? 'You can tick tasks once ' + YEAR + ' starts on 1 Jan.' : 'You can tick tasks once this day arrives.')
         : (n + ' of ' + t.length + ' tasks done. The day counts as done when all are ticked.');
       return;
     }
@@ -732,7 +750,7 @@
     if (ok) { hint.hidden = true; }
     else {
       hint.hidden = false;
-      hint.textContent = daysToStart > 0 ? 'You can mark days done once 2027 starts on 1 Jan.' : 'You can mark this day done once it arrives.';
+      hint.textContent = daysToStart > 0 ? 'You can mark days done once ' + YEAR + ' starts on 1 Jan.' : 'You can mark this day done once it arrives.';
     }
   }
   function afterTaskChange() {
@@ -792,7 +810,7 @@
     $('p-badges').hidden = which !== 'badges';
     $('p-word').hidden = which !== 'word';
     if (which === 'day') { fillDay(); }
-    else if (which === 'year') { $('sheetTitle').textContent = 'My 2027'; drawYear(); }
+    else if (which === 'year') { $('sheetTitle').textContent = 'My ' + YEAR; drawYear(); drawYearChips(); }
     else if (which === 'card') { $('sheetTitle').textContent = 'Quote card'; }
     else if (which === 'badges') { $('sheetTitle').textContent = 'Badges'; drawBadges(); }
     else if (which === 'word') { $('sheetTitle').textContent = 'Word of the Day'; drawWord(); }
@@ -855,6 +873,30 @@
   /* ---------- Controls ---------- */
   $('prev').addEventListener('click', function () { go(-1); });
   $('next').addEventListener('click', function () { go(1); });
+  /* ---------- Year chooser ---------- */
+  function drawYearChips() {
+    var box = $('yearChips'), y, last = Math.max(now.getFullYear() + 2, 2028);
+    box.textContent = '';
+    for (y = 2026; y <= last; y++) {
+      (function (yy) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rchip' + (yy === YEAR ? ' on' : '');
+        b.textContent = yy;
+        b.setAttribute('aria-pressed', yy === YEAR ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          if (yy === YEAR) return;
+          try { localStorage.setItem('df_year', JSON.stringify({ y: yy, at: now.getFullYear() })); } catch (e) {}
+          location.reload();
+        });
+        box.appendChild(b);
+      })(y);
+    }
+  }
+  $('brandYear').textContent = YEAR;
+  document.title = 'Daily Fuel ' + YEAR;
+  $('brandBtn').addEventListener('click', function () { $('openYear').click(); });
+
   $('today').addEventListener('click', function () { day = todayDay; render(true); });
 
   $('copy').addEventListener('click', function () {

@@ -14,7 +14,7 @@
 <div id="wall" aria-hidden="true"><div id="evo"></div></div>
 <main class="app">
   <header>
-    <span class="brand">Daily Fuel 2027</span>
+    <button class="brand" id="brandBtn" type="button" aria-label="Choose year">Daily Fuel <b id="brandYear">2027</b></button>
     <span class="right">
       <span class="date" id="date"></span>
       <button class="bell" id="bell" hidden aria-label="Daily reminder"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg></button>
@@ -76,7 +76,7 @@
           <button type="button" class="rchip" data-n="end">Year end</button>
         </div>
         <label class="replbl" for="repN">or days</label>
-        <input id="repN" type="number" inputmode="numeric" min="1" max="365" value="1">
+        <input id="repN" type="number" inputmode="numeric" min="1" max="366" value="1">
       </div>
       <p class="hint" id="repHint">Only on this day.</p>
       <ul class="tasks" id="taskList"></ul>
@@ -93,6 +93,7 @@
     </div>
 
     <div id="p-year" hidden>
+      <div class="rchips ychips" id="yearChips" role="group" aria-label="Choose year"></div>
       <p class="sub" id="yearSub"></p>
       <div class="evorow"><b id="evoName"></b><span id="evoNext"></span></div>
       <div id="yGrid"></div>
@@ -158,6 +159,8 @@
 <script src="quotes.js"></script>
 <script src="quotes_hi.js"></script>
 <script src="words.js"></script>
+<script src="packs.js"></script>
+<script src="pack2028.js"></script>
 <script src="app.js"></script>
 <script src="native.js"></script>
 </body>

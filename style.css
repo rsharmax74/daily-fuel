@@ -54,7 +54,7 @@ body {
 }
 
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 8px; }
-.brand { font-weight: 600; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.brand { padding: 0; min-height: 0; background: none; border: 0; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
 .right { display: flex; align-items: center; gap: 10px; }
 .date { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
 .bell { min-height: 36px; width: 36px; border-radius: 999px; padding: 0; }
@@ -277,6 +277,9 @@ input::placeholder, textarea::placeholder { color: #6f7480; }
   .tcard { animation: none; }
   .confetti { display: none; }
 }
+
+.brand b { font-weight: 700; }
+.ychips { margin-bottom: 12px; }
 
 /* Android app extras */
 html { overscroll-behavior: none; }

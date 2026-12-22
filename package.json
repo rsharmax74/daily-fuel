@@ -2,7 +2,7 @@
   "name": "daily-fuel",
   "version": "1.0.0",
   "private": true,
-  "description": "Daily Fuel 2027 Android app",
+  "description": "Daily Fuel Android app",
   "scripts": {
     "setup": "node setup.js",
     "assets": "capacitor-assets generate --android"

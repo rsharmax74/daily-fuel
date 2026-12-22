@@ -7,10 +7,14 @@
   var P = C.Plugins || {};
   var LN = P.LocalNotifications, FS = P.Filesystem, SH = P.Share, APP = P.App;
   var $ = function (id) { return document.getElementById(id); };
-  var YEAR = 2027, WINDOW_DAYS = 150, TKEY = 'df27_time', CHANNEL = 'daily-quote';
+  var WINDOW_DAYS = 150, TKEY = 'df27_time', CHANNEL = 'daily-quote';
 
   function lang() {
-    try { return JSON.parse(localStorage.getItem('df27') || '{}').lang === 'hi' ? 'hi' : 'en'; } catch (e) { return 'en'; }
+    try {
+      var g = localStorage.getItem('df_lang');
+      if (!g) g = JSON.parse(localStorage.getItem('df27') || '{}').lang;
+      return g === 'hi' ? 'hi' : 'en';
+    } catch (e) { return 'en'; }
   }
   function hasTime() { try { return /^\d\d:\d\d$/.test(localStorage.getItem(TKEY) || ''); } catch (e) { return false; } }
   function getTime() {
@@ -34,27 +38,21 @@
     msgTimer = setTimeout(function () { el.hidden = true; }, 3600);
   }
 
-  function dayNumber(dt) {
-    return Math.round((Date.UTC(YEAR, dt.getMonth(), dt.getDate()) - Date.UTC(YEAR, 0, 0)) / 86400000);
-  }
 
   /* One notification per day, each carrying that day's quote. */
   function build() {
     var t = getTime().split(':'), hh = +t[0], mm = +t[1], now = new Date(), list = [], hi = lang() === 'hi', i;
     var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var first = new Date(YEAR, 0, 1);
-    if (start < first) start = first;
     for (i = 0; i < WINDOW_DAYS; i++) {
       var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, hh, mm, 0);
-      if (d.getFullYear() !== YEAR) break;
       if (d <= now) continue;
-      var n = dayNumber(d), q = hi ? quoteHi(n) : quoteFor(n);
+      var y = d.getFullYear(), n = DFC.doy(d), q = DFC.quote(y, n, hi);
       list.push({
-        id: n,
+        id: (y - 2000) * 1000 + n,
         title: 'Daily Fuel \u00B7 Day ' + n,
         body: q.text,
         largeBody: q.text,
-        summaryText: 'Day ' + n + ' of 365',
+        summaryText: 'Day ' + n + ' of ' + DFC.days(y),
         channelId: CHANNEL,
         smallIcon: 'ic_stat_icon',
         iconColor: '#E8A93C',
@@ -145,7 +143,7 @@
         r.onload = function () {
           var b64 = String(r.result).split(',')[1];
           FS.writeFile({ path: 'daily-fuel-day-' + day + '.png', data: b64, directory: 'CACHE' })
-            .then(function (f) { return SH.share({ title: 'Daily Fuel 2027', dialogTitle: 'Share quote card', files: [f.uri] }); })
+            .then(function (f) { return SH.share({ title: 'Daily Fuel', dialogTitle: 'Share quote card', files: [f.uri] }); })
             .then(resolve, reject);
         };
         r.readAsDataURL(blob);
