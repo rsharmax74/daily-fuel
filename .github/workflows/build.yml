@@ -26,7 +26,7 @@ jobs:
       - name: Arrange files
         run: |
           mkdir -p www assets native-assets
-          mv index.html style.css quotes.js quotes_hi.js words.js app.js native.js www/
+          mv index.html style.css quotes.js quotes_hi.js words.js packs.js pack2028.js app.js native.js www/
           mv icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png assets/
           mv ic_stat_icon.png native-assets/
 
